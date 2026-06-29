@@ -15,6 +15,8 @@ import {
   Percent,
   BarChart3,
   ExternalLink,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { useGoldStore } from '@/store/useGoldStore';
 import { useTradeStore } from '@/store/useTradeStore';
@@ -26,14 +28,69 @@ import GuestPrompt from '@/components/GuestPrompt';
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { currentPrice, trendPrediction, news, priceHistory } = useGoldStore();
+  const { currentPrice, trendPrediction, news, error, isLoading, hasData, initData } = useGoldStore();
   const { holding } = useTradeStore();
   const { isAuthenticated } = useAuthStore();
   const [budget, setBudget] = useState(5000);
 
-  const isUp = currentPrice.change >= 0;
+  // 无数据时的错误状态展示
+  if (!hasData && !isLoading) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        className="space-y-6"
+      >
+        <h1 className="text-2xl lg:text-3xl font-display font-bold text-white">
+          投资仪表盘
+        </h1>
 
-  const suggestedGrams = (budget / currentPrice.price).toFixed(4);
+        <div className="glass-card rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 flex items-center justify-center mb-4">
+            <AlertCircle className="w-8 h-8 text-amber-400" />
+          </div>
+          <h2 className="text-xl font-semibold text-white mb-2">
+            无法获取实时金价
+          </h2>
+          <p className="text-gray-400 mb-6 max-w-md">
+            {error || '数据服务暂时不可用，请检查网络连接后重试'}
+          </p>
+          <button
+            onClick={() => initData()}
+            className="btn-gold px-6 py-3 rounded-xl font-medium flex items-center gap-2"
+          >
+            <RefreshCw className="w-4 h-4" />
+            重新加载
+          </button>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // 加载中状态
+  if (isLoading && !hasData) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        className="space-y-6"
+      >
+        <h1 className="text-2xl lg:text-3xl font-display font-bold text-white">
+          投资仪表盘
+        </h1>
+
+        <div className="glass-card rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+          <div className="w-8 h-8 border-2 border-gold-500 border-t-transparent rounded-full animate-spin mb-4" />
+          <p className="text-gray-400">正在获取实时金价数据...</p>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // 有数据才渲染以下内容
+  const price = currentPrice!;
+  const isUp = price.change >= 0;
+  const suggestedGrams = (budget / price.price).toFixed(4);
 
   const getTrendColor = (direction: string) => {
     switch (direction) {
@@ -102,7 +159,7 @@ const Dashboard = () => {
             </div>
             <div className="flex items-end gap-4">
               <span className="text-5xl lg:text-6xl font-display font-bold text-gold-gradient number-animate">
-                {formatPrice(currentPrice.price)}
+                {formatPrice(price.price)}
               </span>
               <div
                 className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${
@@ -114,21 +171,21 @@ const Dashboard = () => {
                 ) : (
                   <TrendingDown className="w-4 h-4" />
                 )}
-                <span>{formatPercent(currentPrice.changePercent)}</span>
+                <span>{formatPercent(price.changePercent)}</span>
               </div>
             </div>
             <div className="flex items-center gap-6 mt-4 text-sm text-gray-400">
               <div>
-                今日最高: <span className="text-up font-medium">¥{formatPrice(currentPrice.high)}</span>
+                今日最高: <span className="text-up font-medium">¥{formatPrice(price.high)}</span>
               </div>
               <div>
-                今日最低: <span className="text-down font-medium">¥{formatPrice(currentPrice.low)}</span>
+                今日最低: <span className="text-down font-medium">¥{formatPrice(price.low)}</span>
               </div>
             </div>
           </div>
 
           <div className="flex-shrink-0">
-            <MiniChart data={priceHistory.length > 0 ? priceHistory : [currentPrice.price]} isUp={isUp} height={80} width={200} />
+            <MiniChart data={[price.price]} isUp={isUp} height={80} width={200} />
           </div>
         </div>
       </motion.div>
@@ -180,13 +237,13 @@ const Dashboard = () => {
           </div>
           <h3 className="text-gray-400 text-sm mb-1">趋势预测评分</h3>
           <div className="flex items-center gap-4">
-            <GaugeChart value={trendPrediction.overallScore} title="" height={100} />
+            <GaugeChart value={trendPrediction!.overallScore} title="" height={100} />
             <div>
               <p className="text-xl font-bold text-gold-gradient">
-                {trendPrediction.overallScore}分
+                {trendPrediction!.overallScore}分
               </p>
               <p className="text-sm text-gray-400">
-                {trendPrediction.overallScore >= 70 ? '看涨信号强' : trendPrediction.overallScore >= 40 ? '震荡偏多' : '观望为主'}
+                {trendPrediction!.overallScore >= 70 ? '看涨信号强' : trendPrediction!.overallScore >= 40 ? '震荡偏多' : '观望为主'}
               </p>
             </div>
           </div>
@@ -233,9 +290,9 @@ const Dashboard = () => {
 
           <div className="grid grid-cols-3 gap-4">
             {[
-              { label: '短期 (1周)', data: trendPrediction.shortTerm },
-              { label: '中期 (1月)', data: trendPrediction.midTerm },
-              { label: '长期 (3月)', data: trendPrediction.longTerm },
+              { label: '短期 (1周)', data: trendPrediction!.shortTerm },
+              { label: '中期 (1月)', data: trendPrediction!.midTerm },
+              { label: '长期 (3月)', data: trendPrediction!.longTerm },
             ].map((item) => (
               <div
                 key={item.label}
@@ -261,7 +318,7 @@ const Dashboard = () => {
           <div className="mt-6 space-y-3">
             <h3 className="text-sm font-medium text-gray-400">技术信号</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
-              {trendPrediction.signals.map((signal, index) => (
+              {trendPrediction!.signals.map((signal, index) => (
                 <div
                   key={index}
                   className={`px-3 py-2 rounded-lg text-center text-sm ${

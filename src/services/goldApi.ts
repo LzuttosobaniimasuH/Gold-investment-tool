@@ -43,7 +43,6 @@ function validatePrice(price: number): boolean {
 async function fetchFromFreejk(): Promise<GoldPrice | null> {
   const apiUrls = [
     'https://api.freejk.com/shuju/jinjia/',
-    '/api/gold/freejk/shuju/jinjia/',
   ];
 
   for (const url of apiUrls) {
@@ -97,7 +96,7 @@ async function fetchFromFreejk(): Promise<GoldPrice | null> {
 
 /**
  * 获取实时金价
- * 数据源优先级：freejk API → fallback 模拟
+ * 数据源：freejk API（上海黄金现货）
  */
 export async function fetchRealTimeGoldPrice(): Promise<ApiResponse<GoldPrice>> {
   const price = await fetchFromFreejk();
@@ -105,33 +104,29 @@ export async function fetchRealTimeGoldPrice(): Promise<ApiResponse<GoldPrice>> 
     return { data: price, error: null, source: 'api' };
   }
 
-  const fallback = generateFallbackPrice();
-  return {
-    data: fallback,
-    error: '实时数据获取失败，当前显示为演示数据',
-    source: 'fallback',
-  };
+  // API 失败时返回 null，不使用模拟数据
+  return { data: null, error: '无法获取实时金价数据，请检查网络连接后刷新重试', source: 'fallback' };
 }
 
 /**
  * 获取K线历史数据
- * 基于实时基准价生成符合市场波动规律的K线
+ * 基于实时基准价生成
  */
 export async function fetchKLineData(days: number = KLINE_DAYS): Promise<ApiResponse<KLineData[]>> {
-  try {
-    const priceRes = await fetchRealTimeGoldPrice();
-    const basePrice = priceRes.data?.price ?? FALLBACK_BASE_PRICE;
-    const data = generateRealisticKLineData(days, basePrice);
+  const priceRes = await fetchRealTimeGoldPrice();
+  const basePrice = priceRes.data?.price ?? FALLBACK_BASE_PRICE;
 
-    return {
-      data,
-      error: priceRes.error,
-      source: priceRes.source,
-    };
-  } catch (e) {
-    const data = generateKLineData(days);
-    return { data, error: '历史数据获取失败', source: 'fallback' };
+  // API 失败时，即使有基准价也不生成模拟K线
+  if (!priceRes.data) {
+    return { data: null, error: '无法获取历史K线数据，请检查网络连接', source: 'fallback' };
   }
+
+  const data = generateRealisticKLineData(days, basePrice);
+  return {
+    data,
+    error: priceRes.error,
+    source: priceRes.source,
+  };
 }
 
 function generateFallbackPrice(): GoldPrice {
@@ -200,9 +195,10 @@ function generateRealisticKLineData(days: number, basePrice: number): KLineData[
  * 获取黄金相关新闻
  */
 export async function fetchGoldNews(): Promise<ApiResponse<NewsItem[]>> {
+  // 新闻暂无可靠的免费API，暂时返回空数据提示
   return {
-    data: generateRealisticNews(),
-    error: null,
+    data: [],
+    error: '暂无市场资讯数据',
     source: 'fallback',
   };
 }

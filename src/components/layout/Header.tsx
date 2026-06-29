@@ -14,6 +14,25 @@ const Header = ({ onMenuClick }: HeaderProps) => {
   const { isAuthenticated } = useAuthStore();
   const [showSearch, setShowSearch] = useState(false);
 
+  // 无数据时不显示金价
+  if (!currentPrice) {
+    return (
+      <header className="sticky top-0 z-30 glass-card border-b border-white/10">
+        <div className="flex items-center justify-between px-4 lg:px-6 h-16">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={onMenuClick}
+              className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
+              <Menu className="w-6 h-6 text-gray-300" />
+            </button>
+            <div className="text-gray-500 text-sm">等待数据加载...</div>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   const isUp = currentPrice.change >= 0;
 
   return (

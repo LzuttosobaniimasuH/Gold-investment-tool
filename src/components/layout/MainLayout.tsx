@@ -10,7 +10,7 @@ const MainLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
-  useGoldPrice(3000);
+  useGoldPrice();
 
   useEffect(() => {
     setSidebarOpen(false);
