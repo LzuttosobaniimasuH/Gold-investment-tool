@@ -1,0 +1,160 @@
+import { Transaction, Post, Alert } from '@/types';
+import { generateId } from '@/utils/format';
+
+export const mockTransactions: Transaction[] = [
+  {
+    id: '1',
+    type: 'buy',
+    amount: 5000,
+    grams: 6.9252,
+    pricePerGram: 721.80,
+    transactionTime: '2024-01-15 09:30:00',
+    status: 'completed',
+  },
+  {
+    id: '2',
+    type: 'buy',
+    amount: 3000,
+    grams: 4.1096,
+    pricePerGram: 730.00,
+    transactionTime: '2024-01-20 14:20:00',
+    status: 'completed',
+  },
+  {
+    id: '3',
+    type: 'sell',
+    amount: 2000,
+    grams: 2.7174,
+    pricePerGram: 736.00,
+    transactionTime: '2024-01-25 11:15:00',
+    status: 'completed',
+  },
+  {
+    id: '4',
+    type: 'buy',
+    amount: 10000,
+    grams: 13.6239,
+    pricePerGram: 734.00,
+    transactionTime: '2024-02-01 10:00:00',
+    status: 'completed',
+  },
+  {
+    id: '5',
+    type: 'buy',
+    amount: 2000,
+    grams: 2.7211,
+    pricePerGram: 735.00,
+    transactionTime: '2024-02-10 16:45:00',
+    status: 'completed',
+  },
+];
+
+export const mockPosts: Post[] = [
+  {
+    id: '1',
+    userId: 'user1',
+    username: '黄金老司机',
+    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gold1',
+    content: '今天金价又涨了！感觉这波行情还能继续，各位怎么看？我准备再加点仓，长期看好黄金。',
+    images: [],
+    tags: ['金价上涨', '投资心得'],
+    likeCount: 128,
+    commentCount: 32,
+    isLiked: false,
+    createdAt: '2小时前',
+  },
+  {
+    id: '2',
+    userId: 'user2',
+    username: '稳健投资者',
+    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gold2',
+    content: '分享一下我的定投策略：每月15号固定买入3000元，不管涨跌坚持执行。从去年开始到现在，收益已经有8%了，感觉还是挺稳的。适合不想花太多时间盯盘的朋友。',
+    images: [],
+    tags: ['定投策略', '经验分享'],
+    likeCount: 256,
+    commentCount: 48,
+    isLiked: true,
+    createdAt: '5小时前',
+  },
+  {
+    id: '3',
+    userId: 'user3',
+    username: '技术流小王',
+    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gold3',
+    content: '从技术面来看，黄金日线级别MACD金叉，RSI处于58的中性偏强位置。上方阻力位在750附近，下方支撑在710。短期可能还有上涨空间，但要注意追高风险。',
+    images: [],
+    tags: ['技术分析', 'K线解读'],
+    likeCount: 89,
+    commentCount: 21,
+    isLiked: false,
+    createdAt: '8小时前',
+  },
+  {
+    id: '4',
+    userId: 'user4',
+    username: '新手小白',
+    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gold4',
+    content: '刚入坑黄金投资，想问下大家积存金和实物金有什么区别？哪个更适合新手？求大佬解答！',
+    images: [],
+    tags: ['新手求助', '积存金'],
+    likeCount: 45,
+    commentCount: 67,
+    isLiked: false,
+    createdAt: '1天前',
+  },
+  {
+    id: '5',
+    userId: 'user5',
+    username: '财经观察员',
+    userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gold5',
+    content: '美联储降息预期升温，黄金有望开启新一轮上涨行情。建议关注今晚的CPI数据，如果低于预期，金价可能突破前高。',
+    images: [],
+    tags: ['美联储', '降息', '行情分析'],
+    likeCount: 176,
+    commentCount: 39,
+    isLiked: false,
+    createdAt: '1天前',
+  },
+];
+
+export const mockAlerts: Alert[] = [
+  {
+    id: '1',
+    type: 'price_above',
+    targetPrice: 750,
+    isActive: true,
+    createdAt: '2024-01-10 10:00:00',
+  },
+  {
+    id: '2',
+    type: 'price_below',
+    targetPrice: 700,
+    isActive: true,
+    createdAt: '2024-01-12 14:30:00',
+  },
+  {
+    id: '3',
+    type: 'buy_signal',
+    targetPrice: 710,
+    isActive: false,
+    createdAt: '2024-01-08 09:00:00',
+    triggeredAt: '2024-01-15 08:30:00',
+  },
+];
+
+export const generateMockTransaction = (
+  type: 'buy' | 'sell',
+  amount: number,
+  grams: number,
+  pricePerGram: number
+): Transaction => {
+  return {
+    id: generateId(),
+    type,
+    amount,
+    grams,
+    pricePerGram,
+    transactionTime: new Date().toLocaleString('zh-CN'),
+    status: 'completed',
+  };
+};
