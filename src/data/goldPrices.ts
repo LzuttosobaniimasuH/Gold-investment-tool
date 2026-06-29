@@ -1,6 +1,6 @@
 import { KLineData, GoldPrice, TrendPrediction, NewsItem } from '@/types';
 
-const BASE_PRICE = 725.50;
+const BASE_PRICE = 888.00;
 
 export const generateKLineData = (days: number = 90): KLineData[] => {
   const data: KLineData[] = [];

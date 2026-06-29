@@ -10,20 +10,16 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api/sina': {
-        target: 'https://hq.sinajs.cn',
+      '/api/gold/freejk': {
+        target: 'https://api.freejk.com',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/sina/, ''),
+        secure: false,
+        rewrite: (path) => path.replace(/^\/api\/gold\/freejk/, ''),
+        timeout: 20000,
+        proxyTimeout: 20000,
         headers: {
-          Referer: 'https://finance.sina.com.cn',
-        },
-      },
-      '/api/sina-news': {
-        target: 'https://roll.finance.sina.com.cn',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/sina-news/, ''),
-        headers: {
-          Referer: 'https://finance.sina.com.cn',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'application/json, text/plain, */*',
         },
       },
     },

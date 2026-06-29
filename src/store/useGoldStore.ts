@@ -26,13 +26,13 @@ interface GoldState {
 }
 
 const DEFAULT_PRICE: GoldPrice = {
-  price: 725.50,
+  price: 888.00,
   change: 0,
   changePercent: 0,
-  high: 728.00,
-  low: 723.00,
-  open: 725.00,
-  close: 725.50,
+  high: 893.00,
+  low: 883.00,
+  open: 888.00,
+  close: 888.00,
   timestamp: Date.now(),
 };
 
