@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Menu, Bell, Search, TrendingUp, TrendingDown } from 'lucide-react';
 import { useGoldStore } from '@/store/useGoldStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { formatPrice, formatPercent, formatTime } from '@/utils/format';
+import DataSourceBadge from '@/components/DataSourceBadge';
 
 interface HeaderProps {
   onMenuClick: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
+const Header = ({ onMenuClick }: HeaderProps) => {
   const { currentPrice } = useGoldStore();
+  const { isAuthenticated } = useAuthStore();
   const [showSearch, setShowSearch] = useState(false);
 
   const isUp = currentPrice.change >= 0;
@@ -24,7 +27,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <Menu className="w-6 h-6 text-gray-300" />
           </button>
 
-          <div className="hidden sm:flex items-center gap-6">
+          <div className="hidden sm:flex items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="text-gray-400 text-sm">当前金价</span>
               <span className="text-xl font-bold text-gold-gradient number-animate">
@@ -43,6 +46,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 {formatPercent(currentPrice.changePercent)}
               </span>
             </div>
+            <DataSourceBadge />
           </div>
         </div>
 
@@ -66,10 +70,12 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             </button>
           )}
 
-          <button className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
-            <Bell className="w-5 h-5 text-gray-400" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-          </button>
+          {isAuthenticated && (
+            <button className="relative p-2 rounded-lg hover:bg-white/10 transition-colors">
+              <Bell className="w-5 h-5 text-gray-400" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+            </button>
+          )}
 
           <div className="hidden sm:block text-xs text-gray-500">
             {formatTime(currentPrice.timestamp)}

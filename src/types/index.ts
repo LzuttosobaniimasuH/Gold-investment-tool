@@ -112,4 +112,5 @@ export interface NewsItem {
   source: string;
   time: string;
   impact: 'positive' | 'negative' | 'neutral';
+  url?: string;
 }

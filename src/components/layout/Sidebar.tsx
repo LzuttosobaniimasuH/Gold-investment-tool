@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Home,
@@ -9,12 +8,16 @@ import {
   User,
   LogOut,
   Coins,
+  Lock,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cn } from '@/utils/format';
 
-const navItems = [
+const publicNavItems = [
   { path: '/', label: '仪表盘', icon: Home },
+];
+
+const privateNavItems = [
   { path: '/analysis', label: '价格分析', icon: LineChart },
   { path: '/trade', label: '交易操作', icon: ArrowLeftRight },
   { path: '/alerts', label: '提醒中心', icon: Bell },
@@ -27,7 +30,7 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
   const { user, isAuthenticated, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -35,6 +38,47 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     logout();
     navigate('/login');
     onClose();
+  };
+
+  const renderNavItem = (item: typeof publicNavItems[0], requireAuth = false) => {
+    const isLocked = requireAuth && !isAuthenticated;
+
+    if (isLocked) {
+      return (
+        <button
+          key={item.path}
+          onClick={() => {
+            navigate('/login');
+            onClose();
+          }}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-gray-500 hover:text-gray-400 hover:bg-white/5"
+        >
+          <item.icon className="w-5 h-5" />
+          <span className="font-medium">{item.label}</span>
+          <Lock className="w-3.5 h-3.5 ml-auto opacity-50" />
+        </button>
+      );
+    }
+
+    return (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        onClick={onClose}
+        className={({ isActive }) =>
+          cn(
+            'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
+            'hover:bg-white/5 hover:text-gold-400',
+            isActive
+              ? 'bg-gold-500/10 text-gold-400 border border-gold-500/30'
+              : 'text-gray-400'
+          )
+        }
+      >
+        <item.icon className="w-5 h-5" />
+        <span className="font-medium">{item.label}</span>
+      </NavLink>
+    );
   };
 
   return (
@@ -67,25 +111,16 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           </div>
 
           <nav className="flex-1 px-3 py-4 space-y-1">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
-                    'hover:bg-white/5 hover:text-gold-400',
-                    isActive
-                      ? 'bg-gold-500/10 text-gold-400 border border-gold-500/30'
-                      : 'text-gray-400'
-                  )
-                }
-              >
-                <item.icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
-              </NavLink>
-            ))}
+            {publicNavItems.map((item) => renderNavItem(item))}
+
+            {!isAuthenticated && (
+              <div className="my-2 px-4">
+                <div className="h-px bg-white/5" />
+                <p className="text-xs text-gray-600 mt-2 mb-1">登录后解锁</p>
+              </div>
+            )}
+
+            {privateNavItems.map((item) => renderNavItem(item, true))}
           </nav>
 
           {isAuthenticated && user && (

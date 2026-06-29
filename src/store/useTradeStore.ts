@@ -16,15 +16,22 @@ const calculateHolding = (transactions: Transaction[], currentPrice: number): Ho
   let totalGrams = 0;
   let totalCost = 0;
 
-  transactions.forEach((tx) => {
+  // 按时间正序计算持仓，确保卖出时成本计算正确
+  const sortedTx = [...transactions].sort(
+    (a, b) => new Date(a.transactionTime).getTime() - new Date(b.transactionTime).getTime()
+  );
+
+  for (const tx of sortedTx) {
     if (tx.type === 'buy') {
       totalGrams += tx.grams;
       totalCost += tx.amount;
-    } else {
-      totalGrams -= tx.grams;
-      totalCost -= tx.grams * (totalCost / (totalGrams + tx.grams));
+    } else if (tx.type === 'sell' && totalGrams > 0) {
+      const avgCostPerGram = totalCost / totalGrams;
+      const sellCost = tx.grams * avgCostPerGram;
+      totalGrams = Math.max(0, totalGrams - tx.grams);
+      totalCost = Math.max(0, totalCost - sellCost);
     }
-  });
+  }
 
   const currentValue = totalGrams * currentPrice;
   const profit = currentValue - totalCost;

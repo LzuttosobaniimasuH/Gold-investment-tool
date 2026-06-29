@@ -8,6 +8,26 @@ export default defineConfig({
   build: {
     sourcemap: 'hidden',
   },
+  server: {
+    proxy: {
+      '/api/sina': {
+        target: 'https://hq.sinajs.cn',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/sina/, ''),
+        headers: {
+          Referer: 'https://finance.sina.com.cn',
+        },
+      },
+      '/api/sina-news': {
+        target: 'https://roll.finance.sina.com.cn',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/sina-news/, ''),
+        headers: {
+          Referer: 'https://finance.sina.com.cn',
+        },
+      },
+    },
+  },
   plugins: [
     react({
       babel: {

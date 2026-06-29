@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -14,17 +14,21 @@ import {
   DollarSign,
   Percent,
   BarChart3,
+  ExternalLink,
 } from 'lucide-react';
 import { useGoldStore } from '@/store/useGoldStore';
 import { useTradeStore } from '@/store/useTradeStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { formatPrice, formatPercent, formatAmount, formatGrams } from '@/utils/format';
 import MiniChart from '@/components/chart/MiniChart';
 import GaugeChart from '@/components/chart/GaugeChart';
+import GuestPrompt from '@/components/GuestPrompt';
 
-const Dashboard: React.FC = () => {
+const Dashboard = () => {
   const navigate = useNavigate();
   const { currentPrice, trendPrediction, news, priceHistory } = useGoldStore();
   const { holding } = useTradeStore();
+  const { isAuthenticated } = useAuthStore();
   const [budget, setBudget] = useState(5000);
 
   const isUp = currentPrice.change >= 0;
@@ -129,11 +133,17 @@ const Dashboard: React.FC = () => {
         </div>
       </motion.div>
 
+      {!isAuthenticated && (
+        <motion.div variants={itemVariants}>
+          <GuestPrompt />
+        </motion.div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
         <motion.div
           variants={itemVariants}
           className="glass-card rounded-2xl p-6 card-hover cursor-pointer"
-          onClick={() => navigate('/trade')}
+          onClick={() => navigate(isAuthenticated ? '/trade' : '/login')}
         >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
@@ -143,20 +153,24 @@ const Dashboard: React.FC = () => {
           </div>
           <h3 className="text-gray-400 text-sm mb-1">我的持仓</h3>
           <p className="text-2xl font-bold text-white number-animate">
-            {formatGrams(holding.grams)} <span className="text-base font-normal text-gray-400">克</span>
+            {isAuthenticated ? formatGrams(holding.grams) : '--'} <span className="text-base font-normal text-gray-400">克</span>
           </p>
-          <p className="text-sm text-gray-400 mt-1">
-            市值: <span className="text-white font-medium">¥{formatAmount(holding.currentValue)}</span>
-          </p>
-          <div className={`text-sm mt-2 font-medium ${holding.profit >= 0 ? 'text-up' : 'text-down'}`}>
-            {holding.profit >= 0 ? '+' : ''}¥{formatAmount(holding.profit)} ({formatPercent(holding.profitPercent)})
-          </div>
+          {isAuthenticated && (
+            <>
+              <p className="text-sm text-gray-400 mt-1">
+                市值: <span className="text-white font-medium">¥{formatAmount(holding.currentValue)}</span>
+              </p>
+              <div className={`text-sm mt-2 font-medium ${holding.profit >= 0 ? 'text-up' : 'text-down'}`}>
+                {holding.profit >= 0 ? '+' : ''}¥{formatAmount(holding.profit)} ({formatPercent(holding.profitPercent)})
+              </div>
+            </>
+          )}
         </motion.div>
 
         <motion.div
           variants={itemVariants}
           className="glass-card rounded-2xl p-6 card-hover cursor-pointer"
-          onClick={() => navigate('/analysis')}
+          onClick={() => navigate(isAuthenticated ? '/analysis' : '/login')}
         >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-xl bg-gold-500/10 flex items-center justify-center">
@@ -181,7 +195,7 @@ const Dashboard: React.FC = () => {
         <motion.div
           variants={itemVariants}
           className="glass-card rounded-2xl p-6 card-hover cursor-pointer"
-          onClick={() => navigate('/alerts')}
+          onClick={() => navigate(isAuthenticated ? '/alerts' : '/login')}
         >
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
@@ -272,60 +286,85 @@ const Dashboard: React.FC = () => {
         >
           <h2 className="text-lg font-semibold text-white mb-4">快速操作</h2>
 
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm text-gray-400 block mb-2">投资预算 (元)</label>
-              <input
-                type="range"
-                min="1000"
-                max="50000"
-                step="1000"
-                value={budget}
-                onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-gold-500"
-              />
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>¥1,000</span>
-                <span className="text-gold-400 font-medium">¥{formatAmount(budget)}</span>
-                <span>¥50,000</span>
+          {isAuthenticated ? (
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm text-gray-400 block mb-2">投资预算 (元)</label>
+                <input
+                  type="range"
+                  min="1000"
+                  max="50000"
+                  step="1000"
+                  value={budget}
+                  onChange={(e) => setBudget(Number(e.target.value))}
+                  className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-gold-500"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>¥1,000</span>
+                  <span className="text-gold-400 font-medium">¥{formatAmount(budget)}</span>
+                  <span>¥50,000</span>
+                </div>
               </div>
-            </div>
 
-            <div className="p-4 rounded-xl bg-gold-500/5 border border-gold-500/20">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-gray-400 text-sm">预计可购克数</span>
-                <span className="text-xl font-bold text-gold-gradient">
-                  {suggestedGrams} 克
-                </span>
+              <div className="p-4 rounded-xl bg-gold-500/5 border border-gold-500/20">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-400 text-sm">预计可购克数</span>
+                  <span className="text-xl font-bold text-gold-gradient">
+                    {suggestedGrams} 克
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  按当前金价 ¥{formatPrice(currentPrice.price)}/克 计算
+                </p>
               </div>
-              <p className="text-xs text-gray-500">
-                按当前金价 ¥{formatPrice(currentPrice.price)}/克 计算
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => navigate('/trade')}
+                  className="btn-gold py-3 rounded-xl font-medium"
+                >
+                  立即买入
+                </button>
+                <button
+                  onClick={() => navigate('/trade')}
+                  className="py-3 rounded-xl font-medium border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
+                >
+                  卖出
+                </button>
+              </div>
+
+              <button
+                onClick={() => navigate('/alerts')}
+                className="w-full py-3 rounded-xl font-medium border border-white/10 text-gray-300 hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
+              >
+                <Bell className="w-4 h-4" />
+                设置价格提醒
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-gold-500/5 border border-gold-500/20">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-400 text-sm">预计可购克数</span>
+                  <span className="text-xl font-bold text-gold-gradient">
+                    {suggestedGrams} 克
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  按当前金价 ¥{formatPrice(currentPrice.price)}/克 计算
+                </p>
+              </div>
+              <button
+                onClick={() => navigate('/login')}
+                className="w-full btn-gold py-3 rounded-xl font-medium"
+              >
+                登录后交易
+              </button>
+              <p className="text-xs text-center text-gray-500">
+                登录后可使用买入、卖出、价格提醒等功能
               </p>
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => navigate('/trade')}
-                className="btn-gold py-3 rounded-xl font-medium"
-              >
-                立即买入
-              </button>
-              <button
-                onClick={() => navigate('/trade')}
-                className="py-3 rounded-xl font-medium border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
-              >
-                卖出
-              </button>
-            </div>
-
-            <button
-              onClick={() => navigate('/alerts')}
-              className="w-full py-3 rounded-xl font-medium border border-white/10 text-gray-300 hover:bg-white/5 transition-colors flex items-center justify-center gap-2"
-            >
-              <Bell className="w-4 h-4" />
-              设置价格提醒
-            </button>
-          </div>
+          )}
         </motion.div>
       </div>
 
@@ -340,40 +379,62 @@ const Dashboard: React.FC = () => {
             </div>
             <h2 className="text-lg font-semibold text-white">市场资讯</h2>
           </div>
-          <button className="text-gold-400 text-sm hover:text-gold-300 transition-colors flex items-center gap-1">
+          <a
+            href="https://finance.sina.com.cn/money/nmetal/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold-400 text-sm hover:text-gold-300 transition-colors flex items-center gap-1"
+          >
             查看更多 <ChevronRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
 
         <div className="space-y-4">
-          {news.map((item) => (
-            <div
-              key={item.id}
-              className="flex gap-4 p-4 rounded-xl hover:bg-white/[0.02] transition-colors cursor-pointer group"
-            >
-              <div
-                className={`flex-shrink-0 w-1 rounded-full ${
-                  item.impact === 'positive'
-                    ? 'bg-emerald-500'
-                    : item.impact === 'negative'
-                    ? 'bg-red-500'
-                    : 'bg-gray-500'
-                }`}
-              />
-              <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-white group-hover:text-gold-400 transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-gray-400 mt-1 line-clamp-2">
-                  {item.summary}
-                </p>
-                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                  <span>{item.source}</span>
-                  <span>{item.time}</span>
+          {news.map((item) => {
+            const NewsWrapper = item.url ? 'a' : 'div';
+            const wrapperProps = item.url
+              ? {
+                  href: item.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                }
+              : {};
+
+            return (
+              <NewsWrapper
+                key={item.id}
+                {...wrapperProps}
+                className="flex gap-4 p-4 rounded-xl hover:bg-white/[0.02] transition-colors cursor-pointer group"
+              >
+                <div
+                  className={`flex-shrink-0 w-1 rounded-full ${
+                    item.impact === 'positive'
+                      ? 'bg-emerald-500'
+                      : item.impact === 'negative'
+                      ? 'bg-red-500'
+                      : 'bg-gray-500'
+                  }`}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-medium text-white group-hover:text-gold-400 transition-colors">
+                      {item.title}
+                    </h3>
+                    {item.url && (
+                      <ExternalLink className="w-3.5 h-3.5 text-gray-600 group-hover:text-gold-400 transition-colors flex-shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-400 mt-1 line-clamp-2">
+                    {item.summary}
+                  </p>
+                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                    <span>{item.source}</span>
+                    <span>{item.time}</span>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              </NewsWrapper>
+            );
+          })}
         </div>
       </motion.div>
     </motion.div>
